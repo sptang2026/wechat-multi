@@ -56,6 +56,7 @@ cd wechat-multi
 1. macOS 上微信的数据目录由 Bundle ID 决定。
 2. 复制一份 `WeChat.app`，只把新 App 的 `CFBundleIdentifier` 改成 `com.tencent.xinWeChat2`，系统就把它当另一个应用，数据落到独立容器。
 3. 改完 Bundle ID 签名失效，必须本地 ad-hoc 重签，并去掉 App Sandbox 授权（否则 launchd 报 `Launch failed` / POSIX 153）。
+4. 重签必须带 `--deep`：微信内置的 WeChatAppEx / WeChatHelper 子进程也带沙盒授权，只签主程序的话它们会以 SIGTRAP 崩溃，表现为公众号文章、小程序空白。
 
 ## 常见问题
 
