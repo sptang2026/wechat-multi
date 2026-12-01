@@ -12,7 +12,7 @@
 
 ## 下载安装包（不用命令行）
 
-https://github.com/sptang2026/wechat-multi/releases/latest 下载 微信双开.dmg（6.1MB），
+https://github.com/sptang2026/wechat-multi/releases/latest 下载 wechat-shuangkai.dmg（6.1MB），
 双击后把「微信双开.app」拖进「应用程序」，双击它、选配色、点「开始安装」即可。
 包里不含微信本体，安装时从本机已装的微信复制，所以只有 6MB。
 

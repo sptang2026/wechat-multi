@@ -49,7 +49,7 @@ nohup /Applications/WeChat.app/Contents/MacOS/WeChat &
 
 不想碰终端的人，直接下打包好的安装器（6.1MB，里面没有微信本体）：
 
-**[下载 微信双开.dmg（Releases）](https://github.com/sptang2026/wechat-multi/releases/latest)**
+**[下载安装包（Releases）](https://github.com/sptang2026/wechat-multi/releases/latest)** —— 文件名 `wechat-shuangkai.dmg`（GitHub 的附件名只支持 ASCII），下载后双击，卷宗名和里面的 App 都叫「微信双开」。
 
 1. 双击 dmg → 把「微信双开.app」拖进「应用程序」
 2. 双击「微信双开」（首次提示「无法验证开发者」就右键 → 打开）
