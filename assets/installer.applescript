@@ -1,5 +1,5 @@
--- 微信多开安装器（双击运行）
--- 编进 App：osacompile -o 微信双开安装器.app assets/installer.applescript
+-- 微信双开（双击运行）
+-- 编进 App：osacompile -o 微信双开.app assets/installer.applescript
 on run
 	set myPath to POSIX path of (path to me)
 	set resDir to myPath & "Contents/Resources/"
@@ -14,7 +14,7 @@ on run
 		try
 			do shell script "test -d /Applications/WeChat.app"
 		on error
-			display dialog "没有找到 /Applications/WeChat.app" & return & return & "请先从 App Store 或 mac.weixin.qq.com 安装微信，再运行本安装器。" buttons {"好"} default button 1 with icon stop with title "微信多开"
+			display dialog "没有找到 /Applications/WeChat.app" & return & return & "请先从 App Store 或 mac.weixin.qq.com 安装微信，再运行本安装器。" buttons {"好"} default button 1 with icon stop with title "微信双开"
 			return
 		end try
 	end if
@@ -24,10 +24,10 @@ on run
 	set choice to "保留微信原版绿色"
 
 	if not isTest then
-		set ch to choose from list colorNames with prompt "选择第二个微信的图标颜色" & return & "（默认保留微信原版绿色，靠颜色区分两个微信）" default items {"保留微信原版绿色"} with title "微信多开"
+		set ch to choose from list colorNames with prompt "选择第二个微信的图标颜色" & return & "（默认保留微信原版绿色，靠颜色区分两个微信）" default items {"保留微信原版绿色"} with title "微信双开"
 		if ch is false then return
 		set choice to item 1 of ch
-		display dialog "即将在你的 Mac 上生成第二个微信：" & return & return & "图标颜色：" & choice & return & "占用空间：约 700MB" & return & "用时：1–2 分钟" & return & return & "官方微信 /Applications/WeChat.app 不会被修改。" buttons {"取消", "开始安装"} default button "开始安装" with icon note with title "微信多开"
+		display dialog "即将在你的 Mac 上生成第二个微信：" & return & return & "图标颜色：" & choice & return & "占用空间：约 700MB" & return & "用时：1–2 分钟" & return & return & "官方微信 /Applications/WeChat.app 不会被修改。" buttons {"取消", "开始安装"} default button "开始安装" with icon note with title "微信双开"
 		if button returned of result is "取消" then return
 	end if
 
@@ -65,11 +65,11 @@ on run
 	end if
 
 	if okFlag then
-		set r to display dialog "安装完成。" & return & return & "/Applications/微信.app 已经生成，可以和官方微信同时登录两个账号。" & return & return & "首次打开若提示「无法验证开发者」，右键点它 → 打开。" buttons {"好", "立即打开"} default button "立即打开" with icon note with title "微信多开"
+		set r to display dialog "安装完成。" & return & return & "/Applications/微信.app 已经生成，可以和官方微信同时登录两个账号。" & return & return & "首次打开若提示「无法验证开发者」，右键点它 → 打开。" buttons {"好", "立即打开"} default button "立即打开" with icon note with title "微信双开"
 		if button returned of r is "立即打开" then
 			do shell script "open " & quoted form of "/Applications/微信.app"
 		end if
 	else
-		display dialog "安装失败：" & return & return & outTxt buttons {"好"} default button 1 with icon stop with title "微信多开"
+		display dialog "安装失败：" & return & return & outTxt buttons {"好"} default button 1 with icon stop with title "微信双开"
 	end if
 end run
