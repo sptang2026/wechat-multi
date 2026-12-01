@@ -164,6 +164,9 @@ NAME=工作微信 ./uninstall.command all
 
 Windows 微信不需要这套改造：桌面端可以直接再启动一次 `WeChat.exe` 登录第二个账号（多实例本身是允许的）；如果遇到单实例限制，复制整个安装目录、改个文件夹名再启动也能开。两者机制完全不同，不存在「一份脚本通吃」。
 
+**公众号文章打不开、显示空白？**
+旧版产物只重签了主程序，子进程（WeChatAppEx）还带着沙盒授权，会在启动时崩溃。现在脚本默认 `codesign --deep`，主程序和子进程一起重签。重跑一次安装器即可修复。
+
 **数据会丢吗？**
 不会。删 App 只删 `/Applications/微信.app`，聊天记录和登录状态在 `~/Library/Containers/com.tencent.xinWeChat2/`，重装 App 自动复用。
 

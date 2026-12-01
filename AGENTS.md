@@ -78,6 +78,7 @@ pgrep -fl "MacOS/WeChat$"
 | 双击无反应 / spawn failed（POSIX 153） | 保留了 App Sandbox 授权，ad-hoc 签名下 launchd 拒绝启动 | 确认重签带了 `assets/entitlements.plist`（已剔除 `com.apple.security.app-sandbox`） |
 | 「无法验证开发者」 | ad-hoc 无法公证，属预期 | 右键 → 打开，一次即可 |
 | 副本闪退 | 微信大版本升级后签名基线变化 | 重跑 `./install.command`，数据保留 |
+| 公众号文章空白 / 小程序打不开 | 主 App 去沙盒后，仍带沙盒的 WeChatAppEx / WeChatHelper 子进程在 `libsecinit_appsandbox` 崩溃 | 必须用 `codesign --deep` 深签（本仓库脚本已默认深签）；老版本产物重跑一次安装器 |
 | 两个窗口互相顶号 | 用了同一个 Bundle ID | 检查副本 `CFBundleIdentifier` 是否为 `xinWeChat2`、`xinWeChat3`… |
 | 误删了官方微信 | 不该发生 | 从 App Store / mac.weixin.qq.com 重装；聊天数据在 `com.tencent.xinWeChat` 容器里，不会丢 |
 

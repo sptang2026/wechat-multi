@@ -225,11 +225,11 @@ build_one() {
   rm -f "$dest/Icon"$'\r' "$dest/Icon"
   xattr -cr "$dest"
 
-  echo "→ [$name] 本地重签（去掉沙盒授权，否则 launchd 拒绝启动）"
+  echo "→ [$name] 本地重签（深签：主程序和 WeChatAppEx 等子进程都去掉沙盒，否则公众号文章会空白）"
   if [ -f "$ENT" ]; then
-    codesign --force --sign - --entitlements "$ENT" "$dest"
+    codesign --force --deep --sign - --entitlements "$ENT" "$dest"
   else
-    codesign --force --sign - "$dest"
+    codesign --force --deep --sign - "$dest"
   fi
   codesign --verify "$dest" >/dev/null 2>&1 || { echo "签名校验失败：$dest"; exit 1; }
 
