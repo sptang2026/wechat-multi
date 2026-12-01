@@ -39,7 +39,7 @@ cd <repo>
 | 数字 | 副本数量，默认 1 |
 | `--name <名>` | 副本基名，默认 `微信`；多开自动加序号（微信2、微信3） |
 | `--preset red\|orange\|yellow\|green\|cyan\|blue\|purple` | 七种预置渐变，默认 cyan |
-| `--icon blue\|original\|<path>` | 图标来源：预置 / 微信原版 / 自定义 `.icns`·`.png` |
+| `--icon original\|<path>` | 保留微信原版图标，或用自定义 `.icns`·`.png` |
 | `--color "#c1,#c2"` | 两个十六进制色自动生成渐变（只给一个即单色） |
 | `--no-ask` | 跳过交互式图标选择 |
 

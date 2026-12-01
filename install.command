@@ -8,7 +8,7 @@
 # 官方 /Applications/WeChat.app 只作为母本被读取，全程不修改。
 #
 # 用法：
-#   ./install.command                            装 1 个副本，App 名叫「微信」，蓝紫图标
+#   ./install.command                            装 1 个副本，App 名叫「微信」，青色图标
 #   ./install.command 2                          装 2 个副本（微信、微信2）
 #   ./install.command --preset red|orange|yellow|green|cyan|blue|purple
 #                                                七种渐变任选（默认 cyan 青蓝）
@@ -55,9 +55,32 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+case "$COUNT" in
+  ''|*[!0-9]*) echo "副本数量必须是正整数：$COUNT"; exit 1 ;;
+esac
+[ "$COUNT" -ge 1 ] || { echo "副本数量至少为 1"; exit 1; }
+
+case "$BASE_NAME" in
+  "") echo "App 名不能为空"; exit 1 ;;
+  */*) echo "App 名里不能有斜杠：$BASE_NAME"; exit 1 ;;
+esac
+
+if [ -n "$COLOR_PAIR" ]; then
+  case "$COLOR_PAIR" in
+    \#*\,\#*) ;;
+    *) echo "颜色格式应为 #RRGGBB,#RRGGBB（例如 \"#45D2A5,#6A7FE6\"）"; exit 1 ;;
+  esac
+fi
+
 if [ ! -d "$SRC" ]; then
   echo "找不到微信：$SRC"
   echo "请先从 https://mac.weixin.qq.com 或 App Store 安装微信。"
+  exit 1
+fi
+
+if [ ! -w "$APPS_DIR" ]; then
+  echo "没有写入权限：$APPS_DIR"
+  echo "请确认当前用户是管理员，或用 APPS_DIR 指定别的目录。"
   exit 1
 fi
 
@@ -87,7 +110,7 @@ if [ "$INTERACTIVE" = "1" ] && [ -z "$COLOR_PAIR" ] && [ -z "$ICON_MODE" ]; then
   open "$HERE/assets/palette.png" 2>/dev/null || true
   echo "  （色板图已经打开，看完关掉即可）"
   printf "选择 [5]: "
-  read -r ANS
+  read -r ANS || true
   case "$ANS" in
     1) PRESET="red" ;;
     2) PRESET="orange" ;;
@@ -146,14 +169,43 @@ echo "来源微信版本：$WX_VER"
 echo "将创建 $COUNT 个副本到 $APPS_DIR（App 名：$BASE_NAME）"
 echo ""
 
+# 精确关闭某个路径的微信实例（避免 pkill 正则误杀）
+stop_instance() {
+  local exe="$1" pid cmd
+  for pid in $(pgrep -f "MacOS/WeChat$" 2>/dev/null); do
+    cmd=$(ps -o command= -p "$pid" 2>/dev/null | awk '{print $1}')
+    [ "$cmd" = "$exe" ] && kill "$pid" 2>/dev/null || true
+  done
+}
+
+# 防护：绝不覆盖/删除官方微信本体
+guard_target() {
+  local dest="$1"
+  if [ "$(cd "$(dirname "$dest")" 2>/dev/null && pwd)/$(basename "$dest")" = "$SRC" ]; then
+    echo "拒绝操作：目标就是官方微信本体 $SRC"
+    exit 1
+  fi
+  if [ -d "$dest" ]; then
+    local existing
+    existing=$($PB -c "Print :CFBundleIdentifier" "$dest/Contents/Info.plist" 2>/dev/null || echo "")
+    if [ "$existing" = "com.tencent.xinWeChat" ]; then
+      echo "拒绝操作：$dest 的 Bundle ID 是官方微信，删除会毁掉你自己的微信。"
+      echo "换一个 --name，或先手动把它移走。"
+      exit 1
+    fi
+  fi
+}
+
 build_one() {
   local n=$1 name dest bid
   if [ "$n" -eq 1 ]; then name="$BASE_NAME"; else name="$BASE_NAME$n"; fi
   dest="$APPS_DIR/$name.app"
   bid="com.tencent.xinWeChat$((n + 1))"
 
+  guard_target "$dest"
+
   echo "→ [$name] 关闭旧实例"
-  pkill -f "$dest/Contents/MacOS/WeChat" 2>/dev/null || true
+  stop_instance "$dest/Contents/MacOS/WeChat"
   sleep 1
 
   echo "→ [$name] 从 $SRC 复制出独立副本（母本不改动，约 700MB）"

@@ -8,7 +8,14 @@ function run(argv) {
       bubblesPath = argv[4], maskPath = argv[5];
   var S = 1024;
 
+  if (!out || !c1 || !c2 || !shadowPath || !bubblesPath || !maskPath) {
+    throw new Error('参数不足：make-icon.js <out.png> <hex1> <hex2> <shadow.png> <bubbles.png> <tile-mask.png>');
+  }
+
   function color(hex) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) {
+      throw new Error('颜色格式应为 #RRGGBB，收到：' + hex);
+    }
     var h = hex.replace('#', '');
     return $.NSColor.colorWithCalibratedRedGreenBlueAlpha(
       parseInt(h.substr(0, 2), 16) / 255,

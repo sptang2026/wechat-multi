@@ -108,6 +108,13 @@ NAME=工作微信 ./uninstall.command all
 
 只删 App，不删数据。数据目录在 `~/Library/Containers/com.tencent.xinWeChat2/` 这类位置，删 App 不会动它，重装自动复用（仍保持登录状态）。
 
+## 安全设计
+
+- **不会动你的官方微信**：目标路径等于 `/Applications/WeChat.app`，或目标 App 的 Bundle ID 是官方 `com.tencent.xinWeChat` 时，脚本直接中止，不删不改。
+- **只关自己的实例**：按可执行文件的真实路径精确匹配进程，不用 `pkill` 正则通配。
+- **参数校验**：副本数量、App 名（禁止斜杠）、颜色格式（`#RRGGBB`）都先校验，不合法立即退出。
+- **目录可写检查**：目标目录不可写时提前报错，不会复制到一半失败。
+
 ## 常见问题
 
 **双击副本没反应 / 闪退？**

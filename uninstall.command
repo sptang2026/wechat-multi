@@ -8,11 +8,31 @@ set -e
 APPS_DIR="${APPS_DIR:-/Applications}"
 BASE_NAME="${NAME:-微信}"
 COUNT="${1:-1}"
+PB=/usr/libexec/PlistBuddy
 
+case "$BASE_NAME" in
+  "") echo "NAME 不能为空"; exit 1 ;;
+  */*) echo "NAME 里不能有斜杠：$BASE_NAME"; exit 1 ;;
+esac
+case "$COUNT" in
+  all) ;;
+  ''|*[!0-9]*) echo "参数应为 all 或正整数：$COUNT"; exit 1 ;;
+esac
+
+# 只删副本身份的 App，官方微信（com.tencent.xinWeChat）永不删除
 remove_one() {
-  local d="$1"
+  local d="$1" id
   [ -d "$d" ] || return 0
-  pkill -f "$d/Contents/MacOS/WeChat" 2>/dev/null || true
+  id=$($PB -c "Print :CFBundleIdentifier" "$d/Contents/Info.plist" 2>/dev/null || echo "")
+  if [ "$id" = "com.tencent.xinWeChat" ]; then
+    echo "  跳过 $d（Bundle ID 是官方微信，不删）"
+    return 0
+  fi
+  local pid cmd
+  for pid in $(pgrep -f "MacOS/WeChat$" 2>/dev/null); do
+    cmd=$(ps -o command= -p "$pid" 2>/dev/null | awk '{print $1}')
+    [ "$cmd" = "$d/Contents/MacOS/WeChat" ] && kill "$pid" 2>/dev/null || true
+  done
   rm -rf "$d"
   echo "  已删除 $d"
 }
