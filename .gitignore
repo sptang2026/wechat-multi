@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+
+# 构建产物（不要把微信本体或打好的 dmg 提交进仓库）
+*.dmg
+dist/
