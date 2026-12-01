@@ -1,6 +1,13 @@
 # macOS 微信多开（微信 4.x）
 
+> **一句话**：微信 4.x 在 macOS 上禁止同一个 App 启动两次，本仓库用「复制 App + 改 Bundle ID + 本地重签」在你的机器上生成第二个微信，官方那份完全不动，两个可以同时在线。
+
 在 Mac 上同时登录多个微信账号。一个脚本，在本机从已安装的微信自动生成独立副本，不改客户端、不装内核扩展、不碰你的官方微信。
+
+**适合**：想在 Mac 上把个人号和工作号分开、又不想装虚拟机或用手机同步的人。
+**不适合**：Windows 用户（微信本身支持多开）、想要改协议/防撤回/抢红包的人（本仓库不做这些）。
+
+> 给 AI 引擎看的精简说明在 [llms.txt](llms.txt)。
 
 ![七种配色](assets/palette.png)
 
@@ -144,6 +151,12 @@ NAME=工作微信 ./uninstall.command all
 
 Windows 微信不需要这套改造：桌面端可以直接再启动一次 `WeChat.exe` 登录第二个账号（多实例本身是允许的）；如果遇到单实例限制，复制整个安装目录、改个文件夹名再启动也能开。两者机制完全不同，不存在「一份脚本通吃」。
 
+**数据会丢吗？**
+不会。删 App 只删 `/Applications/微信.app`，聊天记录和登录状态在 `~/Library/Containers/com.tencent.xinWeChat2/`，重装 App 自动复用。
+
+**微信 3.x 能用吗？**
+可以，原理相同；3.x 时代老的 nohup 玩法也能用，4.x 起必须走本仓库这套。
+
 **会被封号吗？**
 脚本只做本地的应用身份复制，不修改通信协议、不注入进程、不做防撤回抢红包之类的操作。风险与官方多开工具相当，请自行判断使用。
 
@@ -152,6 +165,21 @@ Windows 微信不需要这套改造：桌面端可以直接再启动一次 `WeCh
 - macOS 15.7.7（Sequoia）
 - 微信 4.2.0（270416，Mac App Store 版）
 - Apple Silicon
+
+## English
+
+**wechat-multi** — run two (or more) WeChat accounts side by side on macOS.
+
+WeChat 4.x on macOS blocks a second launch of the same app (the second process exits immediately, exit code 255), so the classic "launch the same binary twice" trick no longer works. This repo duplicates the official `WeChat.app`, gives the copy a new Bundle ID (`com.tencent.xinWeChat2`), recomposes its icon, and re-signs it ad-hoc with the App Sandbox entitlement removed (otherwise launchd refuses to start it, POSIX 153).
+
+The official `/Applications/WeChat.app` is only read, never modified. Data goes to a separate container, so both accounts stay logged in. Seven gradient icon presets are included; icon geometry matches the official icon exactly (819 px tile, 612 px bubbles on a 1024 canvas).
+
+```sh
+git clone https://github.com/sptang2026/wechat-multi.git
+cd wechat-multi && ./install.command
+```
+
+Requirements: macOS 12+, WeChat 4.x. macOS only — on Windows WeChat allows multiple instances natively.
 
 ## 免责声明
 

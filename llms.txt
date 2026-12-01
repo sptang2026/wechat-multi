@@ -1,0 +1,88 @@
+# wechat-multi
+
+> macOS 上把微信 4.x 变成可以同时登录多个账号：复制官方微信 App、改 Bundle ID、本地重签，生成一份独立副本。官方微信不被修改。仓库只有脚本和图标，不含微信本体。
+
+## 这是什么
+
+一个 macOS 专用的 zsh 安装器。运行后在 `/Applications` 里生成一个和微信同名的副本 App（显示名「微信」），它与官方微信的 Bundle ID 不同（`com.tencent.xinWeChat2`），数据目录也不同（`~/Library/Containers/com.tencent.xinWeChat2/`），因此可以和官方微信同时在线，各自登录不同账号。
+
+## 为什么需要它
+
+微信 4.x 在 macOS 上做了进程级单实例检测。老的「自动操作 + nohup 启动同一个二进制」玩法失效：第二个进程启动即退出（实测退出码 255），系统里始终只有一个微信。要真正多开，必须有第二个 App 包、第二个 Bundle ID。
+
+## 怎么用
+
+```sh
+git clone https://github.com/sptang2026/wechat-multi.git
+cd wechat-multi
+./install.command                 # 1 个副本，App 名「微信」，青色渐变图标
+./install.command 2               # 2 个副本（微信、微信2）
+./install.command --preset purple # 七色任选
+```
+
+首次打开副本若提示「无法验证开发者」，右键 → 打开，一次即可。
+
+## 环境要求
+
+- macOS 12 及以上（实测 macOS 15.7.7）
+- 微信 4.x（实测 4.2.0，Mac App Store 版）
+- Apple Silicon 或 Intel 均可
+- 不需要 Homebrew、Python、Xcode；只用系统自带的 `sips`、`iconutil`、`osascript`、`codesign`
+
+## 内置图标
+
+七种渐变，红线为十六进制起点 → 终点：
+
+| 名称 | 参数 | 渐变 |
+|---|---|---|
+| 红 | `red` | `#FF7B6E → #E23A5C` |
+| 橙 | `orange` | `#FFAE4D → #FF6B7F` |
+| 黄 | `yellow` | `#FFD33D → #F59214` |
+| 绿 | `green` | `#4DE08F → #12A87A` |
+| 青（默认） | `cyan` | `#45D2A5 → #6A7FE6` |
+| 蓝 | `blue` | `#6FA4FF → #5566E8` |
+| 紫 | `purple` | `#AE7BFF → #B952D6` |
+
+图标几何与官方一致（1024 画布、819 底板、612 气泡），只换配色。也可以用 `--icon original` 保留微信原版绿，或用 `--color "#aabbcc,#ddeeff"` 生成任意配色。
+
+## 原理（三句话）
+
+1. macOS 上微信的数据目录由 Bundle ID 决定。
+2. 复制一份 `WeChat.app`，只把新 App 的 `CFBundleIdentifier` 改成 `com.tencent.xinWeChat2`，系统就把它当另一个应用，数据落到独立容器。
+3. 改完 Bundle ID 签名失效，必须本地 ad-hoc 重签，并去掉 App Sandbox 授权（否则 launchd 报 `Launch failed` / POSIX 153）。
+
+## 常见问题
+
+**Q：会删掉或改坏我的官方微信吗？**
+A：不会。官方 `/Applications/WeChat.app` 只被读取。脚本还内置防护：目标路径等于官方 App、或目标 Bundle ID 是 `com.tencent.xinWeChat` 时直接中止。
+
+**Q：Windows 能用吗？**
+A：不能。这套办法依赖 macOS 的 Bundle ID、沙盒容器和 `codesign`。Windows 微信本身支持重复启动，不需要这类改造。
+
+**Q：微信升级后还能用吗？**
+A：副本不会自动升级。重跑 `./install.command`（或 DMG 里的 `重建.command`）即可，聊天数据保留在容器里。
+
+**Q：会被封号吗？**
+A：脚本只做本地身份复制，不改通信协议、不注入进程、不做防撤回抢红包。风险与官方多开工具相当，自行判断。
+
+**Q：能同时开三个、四个吗？**
+A：可以，`./install.command 3`。每个副本有独立 Bundle ID（`xinWeChat2`、`xinWeChat3`…）和独立数据目录。
+
+**Q：为什么图标要重做？**
+A：副本和官方同名，只能靠颜色区分。图标用官方图标的 alpha 当遮罩重绘，避免「比官方大一圈」或边缘发虚。
+
+## 局限
+
+- ad-hoc 签名无法通过公证，别的 Mac 上首次打开需右键 → 打开
+- 不做 `.pkg`、不公证，属于脚本方案的固有代价
+- 微信大版本更新后可能需要重跑安装器
+
+## 相关链接
+
+- 仓库主页：https://github.com/sptang2026/wechat-multi
+- 安装器：https://github.com/sptang2026/wechat-multi/blob/main/install.command
+- 给 AI Agent 的指引：https://github.com/sptang2026/wechat-multi/blob/main/AGENTS.md
+
+## 免责
+
+仅供个人学习与自用。微信、WeChat 是腾讯的商标，本仓库与腾讯无关，不包含微信客户端。
