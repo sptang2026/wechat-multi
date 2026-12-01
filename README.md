@@ -45,6 +45,19 @@ nohup /Applications/WeChat.app/Contents/MacOS/WeChat &
 
 本仓库不包含微信本体，只在你的机器上做上面三步。
 
+## 下载安装包（不用命令行）
+
+不想碰终端的人，直接下打包好的安装器（6.5MB，里面没有微信本体）：
+
+**[下载 wechat-multi-installer.dmg（Releases）](https://github.com/sptang2026/wechat-multi/releases/latest)**
+
+1. 双击 dmg → 把「微信双开安装器.app」拖进「应用程序」
+2. 双击它（首次提示「无法验证开发者」就右键 → 打开）
+3. 选图标颜色：默认「保留微信原版绿色」，也可以选红橙黄绿青蓝紫（包内有 `配色示例.png`）
+4. 点「开始安装」，1–2 分钟生成 `/Applications/微信.app`
+
+前提：这台 Mac 上已经装了微信。包内不带微信本体，安装时从本机现场复制，所以只有 6.5MB。
+
 ## 安装
 
 ```sh
